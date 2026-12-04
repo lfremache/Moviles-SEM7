@@ -1,4 +1,3 @@
-import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import {
   FlatList,
@@ -27,8 +26,6 @@ import { obtenerPerfil } from '@/storage/perfil';
 import ReporteItem from '@/components/ReporteItem';
 
 export default function ReportesScreen() {
-  const db = useSQLiteContext();
-
   const [titulo, setTitulo] = useState('');
   const [categoria, setCategoria] = useState<Categoria | ''>('');
   const [barrio, setBarrio] = useState('');
@@ -36,11 +33,10 @@ export default function ReportesScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
-    const lista = await obtenerReportes(db);
+    const lista = await obtenerReportes();
     setReportes(lista);
-  }, [db]);
+  }, []);
 
-  // Cargar barrio del perfil al montar la pantalla
   useEffect(() => {
     (async () => {
       const p = await obtenerPerfil();
@@ -53,18 +49,18 @@ export default function ReportesScreen() {
     const err = validarReporte({ titulo, categoria, barrio });
     if (err) { setError(err); return; }
     setError(null);
-    await crearReporte(db, { titulo, categoria: categoria as Categoria, barrio });
-    setTitulo('');         // 1. limpiar formulario
-    await cargar();        // 2. refrescar el estado
+    await crearReporte({ titulo, categoria: categoria as Categoria, barrio });
+    setTitulo('');
+    await cargar();
   }
 
   async function handleToggle(id: number, resuelto: boolean) {
-    await marcarResuelto(db, id, resuelto);
+    await marcarResuelto(id, resuelto);
     await cargar();
   }
 
   async function handleEliminar(id: number) {
-    await eliminarReporte(db, id);
+    await eliminarReporte(id);
     await cargar();
   }
 
@@ -76,7 +72,6 @@ export default function ReportesScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.fondo}>
-        {/* Formulario */}
         <ScrollView
           style={styles.formularioScroll}
           contentContainerStyle={styles.formulario}
@@ -92,15 +87,11 @@ export default function ReportesScreen() {
             placeholderTextColor={Colores.textoSuave}
           />
 
-          {/* Chips de categoría */}
           <View style={styles.chips}>
             {CATEGORIAS.map((cat) => (
               <TouchableOpacity
                 key={cat.valor}
-                style={[
-                  styles.chip,
-                  categoria === cat.valor && styles.chipActivo,
-                ]}
+                style={[styles.chip, categoria === cat.valor && styles.chipActivo]}
                 onPress={() => setCategoria(cat.valor)}
               >
                 <Text style={[styles.chipTexto, categoria === cat.valor && styles.chipTextoActivo]}>
@@ -125,7 +116,6 @@ export default function ReportesScreen() {
           </TouchableOpacity>
         </ScrollView>
 
-        {/* Lista */}
         <View style={styles.listaContenedor}>
           <Text style={styles.subtitulo}>
             {reportes.length} reportes · {pendientes} pendientes
