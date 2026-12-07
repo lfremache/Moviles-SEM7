@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   FlatList,
@@ -11,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import ReporteItem from '@/components/ReporteItem';
 import { Colores } from '@/constants/colores';
 import {
   CATEGORIAS,
@@ -23,7 +25,6 @@ import {
   validarReporte,
 } from '@/db/reportes';
 import { obtenerPerfil } from '@/storage/perfil';
-import ReporteItem from '@/components/ReporteItem';
 
 export default function ReportesScreen() {
   const [titulo, setTitulo] = useState('');
@@ -31,6 +32,7 @@ export default function ReportesScreen() {
   const [barrio, setBarrio] = useState('');
   const [reportes, setReportes] = useState<Reporte[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<Categoria | ''>('');
 
   const cargar = useCallback(async () => {
     const lista = await obtenerReportes();
@@ -64,7 +66,12 @@ export default function ReportesScreen() {
     await cargar();
   }
 
-  const pendientes = reportes.filter((r) => !r.resuelto).length;
+  // Filtro por categoría: si hay filtro activo solo muestra esa categoría
+  const reportesFiltrados = filtro
+    ? reportes.filter(r => r.categoria === filtro)
+    : reportes;
+
+  const pendientes = reportesFiltrados.filter((r) => !r.resuelto).length;
 
   return (
     <KeyboardAvoidingView
@@ -72,6 +79,7 @@ export default function ReportesScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.fondo}>
+        {/* Formulario nuevo reporte */}
         <ScrollView
           style={styles.formularioScroll}
           contentContainerStyle={styles.formulario}
@@ -116,23 +124,52 @@ export default function ReportesScreen() {
           </TouchableOpacity>
         </ScrollView>
 
+        {/* Filtro por categoría sobre la lista */}
+        <View style={styles.filtroContenedor}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtroScroll}>
+            <TouchableOpacity
+              style={[styles.chip, filtro === '' && styles.chipActivo]}
+              onPress={() => setFiltro('')}
+            >
+              <Text style={[styles.chipTexto, filtro === '' && styles.chipTextoActivo]}>
+                🔍 Todos
+              </Text>
+            </TouchableOpacity>
+            {CATEGORIAS.map((cat) => (
+              <TouchableOpacity
+                key={cat.valor}
+                style={[styles.chip, filtro === cat.valor && styles.chipActivo]}
+                onPress={() => setFiltro(filtro === cat.valor ? '' : cat.valor)}
+              >
+                <Text style={[styles.chipTexto, filtro === cat.valor && styles.chipTextoActivo]}>
+                  {cat.icono} {cat.etiqueta}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Lista de reportes */}
         <View style={styles.listaContenedor}>
           <Text style={styles.subtitulo}>
-            {reportes.length} reportes · {pendientes} pendientes
+            {reportesFiltrados.length} reportes · {pendientes} pendientes
           </Text>
 
           <FlatList
-            data={reportes}
+            data={reportesFiltrados}
             keyExtractor={(item) => String(item.id)}
             renderItem={({ item }) => (
               <ReporteItem
                 reporte={item}
                 onToggle={handleToggle}
                 onEliminar={handleEliminar}
+                onPress={() => router.push(`/reporte/${item.id}` as any)}
               />
             )}
             ListEmptyComponent={
-              <Text style={styles.vacio}>No hay reportes aún. ¡Agrega el primero!</Text>
+              <Text style={styles.vacio}>
+                {filtro ? 'No hay reportes en esta categoría.' : 'No hay reportes aún. ¡Agrega el primero!'}
+              </Text>
             }
             contentContainerStyle={styles.lista}
           />
@@ -208,6 +245,16 @@ const styles = StyleSheet.create({
     color: Colores.primario,
     fontWeight: '700',
     fontSize: 15,
+  },
+  filtroContenedor: {
+    backgroundColor: Colores.tarjeta,
+    borderBottomWidth: 1,
+    borderBottomColor: Colores.borde,
+    paddingVertical: 8,
+  },
+  filtroScroll: {
+    paddingHorizontal: 16,
+    gap: 8,
   },
   listaContenedor: {
     flex: 1,

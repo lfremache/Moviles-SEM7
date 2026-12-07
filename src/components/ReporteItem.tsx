@@ -8,9 +8,10 @@ type Props = {
   reporte: Reporte;
   onToggle: (id: number, resuelto: boolean) => void;
   onEliminar: (id: number) => void;
+  onPress?: () => void;
 };
 
-export default function ReporteItem({ reporte, onToggle, onEliminar }: Props) {
+export default function ReporteItem({ reporte, onToggle, onEliminar, onPress }: Props) {
   const cat = CATEGORIAS.find((c) => c.valor === reporte.categoria);
   const icono = cat?.icono ?? '📌';
 
@@ -26,7 +27,8 @@ export default function ReporteItem({ reporte, onToggle, onEliminar }: Props) {
   }
 
   return (
-    <View style={[styles.tarjeta, reporte.resuelto && styles.resuelta]}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
+      <View style={[styles.tarjeta, reporte.resuelto && styles.resuelta]}>
       <Text style={styles.icono}>{icono}</Text>
 
       <View style={styles.contenido}>
@@ -53,7 +55,8 @@ export default function ReporteItem({ reporte, onToggle, onEliminar }: Props) {
           <Text style={styles.botonTexto}>✕</Text>
         </TouchableOpacity>
       </View>
-    </View>
+      </View>
+    </TouchableOpacity>
   );
 }
 

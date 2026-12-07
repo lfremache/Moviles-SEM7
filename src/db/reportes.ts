@@ -69,3 +69,18 @@ export async function eliminarReporte(id: number): Promise<void> {
   const todos = await leerReportes();
   await escribirReportes(todos.filter(r => r.id !== id));
 }
+
+export async function obtenerReportePorId(id: number): Promise<Reporte | null> {
+  const todos = await leerReportes();
+  return todos.find(r => r.id === id) ?? null;
+}
+
+export async function obtenerReportesPorCategoria(categoria: Categoria): Promise<Reporte[]> {
+  const todos = await leerReportes();
+  return todos
+    .filter(r => r.categoria === categoria)
+    .sort((a, b) => {
+      if (a.resuelto !== b.resuelto) return a.resuelto ? 1 : -1;
+      return b.id - a.id;
+    });
+}
