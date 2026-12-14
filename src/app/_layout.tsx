@@ -1,34 +1,37 @@
-import { Tabs } from 'expo-router/tabs';
-import { Text } from 'react-native';
+import { Redirect, Stack } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
 
 import { Colores } from '@/constants/colores';
+import { SesionProvider, useSesion } from '@/context/SesionContext';
+
+function NavegacionRaiz() {
+  const { usuario, cargando } = useSesion();
+
+  if (cargando) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colores.fondo }}>
+        <ActivityIndicator size="large" color={Colores.acento} />
+      </View>
+    );
+  }
+
+  return (
+    <Stack screenOptions={{ headerStyle: { backgroundColor: Colores.primario }, headerTintColor: '#FFF' }}>
+      <Stack.Screen name="(tabs)"   options={{ headerShown: false }} />
+      <Stack.Screen name="login"    options={{ title: 'Iniciar sesión', headerShown: false }} />
+      <Stack.Screen name="registro" options={{ title: 'Crear cuenta',   headerShown: false }} />
+      <Stack.Screen name="reporte/[id]" options={{ title: 'Detalle' }} />
+
+      {/* Guard: redirige según estado de sesión */}
+      {!usuario && <Redirect href="/login" />}
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerStyle: { backgroundColor: Colores.primario },
-        headerTintColor: '#FFFFFF',
-        tabBarActiveTintColor: Colores.primario,
-        tabBarInactiveTintColor: Colores.textoSuave,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Reportes',
-          tabBarLabel: 'Reportes',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>🗑️</Text>,
-        }}
-      />
-      <Tabs.Screen
-        name="perfil"
-        options={{
-          title: 'Mi Perfil',
-          tabBarLabel: 'Perfil',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>👤</Text>,
-        }}
-      />
-    </Tabs>
+    <SesionProvider>
+      <NavegacionRaiz />
+    </SesionProvider>
   );
 }
