@@ -1,11 +1,17 @@
 import { Redirect, Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Colores } from '@/constants/colores';
 import { SesionProvider, useSesion } from '@/context/SesionContext';
+import { configurarNotificaciones } from '@/nativo/notificaciones';
 
 function NavegacionRaiz() {
   const { usuario, cargando } = useSesion();
+
+  useEffect(() => {
+    configurarNotificaciones();
+  }, []);
 
   if (cargando) {
     return (

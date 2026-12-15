@@ -17,6 +17,10 @@ export type Reporte = {
   resuelto:   boolean;
   creadoEn:   string;
   usuarioId?: number;
+  // v3 — funciones nativas
+  foto_uri?:  string | null;
+  latitud?:   number | null;
+  longitud?:  number | null;
 };
 
 const CLAVE_REPORTES = '@ecoreporte/reportes';
@@ -61,10 +65,16 @@ export async function obtenerReportesPorCategoria(categoria: Categoria, usuarioI
 }
 
 export async function crearReporte(datos: {
-  titulo: string; categoria: Categoria; barrio: string; usuarioId?: number;
+  titulo:     string;
+  categoria:  Categoria;
+  barrio:     string;
+  usuarioId?: number;
+  foto_uri?:  string | null;
+  latitud?:   number | null;
+  longitud?:  number | null;
 }): Promise<void> {
-  const todos    = await leerTodos();
-  const nuevoId  = todos.length > 0 ? Math.max(...todos.map(r => r.id)) + 1 : 1;
+  const todos   = await leerTodos();
+  const nuevoId = todos.length > 0 ? Math.max(...todos.map(r => r.id)) + 1 : 1;
   const nuevo: Reporte = {
     id:        nuevoId,
     titulo:    datos.titulo.trim(),
@@ -73,6 +83,9 @@ export async function crearReporte(datos: {
     resuelto:  false,
     creadoEn:  new Date().toISOString(),
     usuarioId: datos.usuarioId,
+    foto_uri:  datos.foto_uri ?? null,
+    latitud:   datos.latitud  ?? null,
+    longitud:  datos.longitud ?? null,
   };
   await escribir([...todos, nuevo]);
 }
@@ -82,12 +95,19 @@ export async function marcarResuelto(id: number, resuelto: boolean): Promise<voi
   await escribir(todos.map(r => r.id === id ? { ...r, resuelto } : r));
 }
 
-/** Solo el dueño puede borrar su reporte (si se pasa usuarioId). */
+/** Solo el dueño puede borrar su reporte. También borra la foto del disco. */
 export async function eliminarReporte(id: number, usuarioId?: number): Promise<void> {
-  const todos = await leerTodos();
+  const todos    = await leerTodos();
+  const reporte  = todos.find(r => r.id === id);
+
+  // Borrar foto del disco si existe
+  if (reporte?.foto_uri) {
+    const { borrarFoto } = await import('@/nativo/camara');
+    await borrarFoto(reporte.foto_uri);
+  }
+
   await escribir(todos.filter(r => {
     if (r.id !== id) return true;
-    // Si se especifica usuarioId, solo borra si es el dueño
     if (usuarioId !== undefined && r.usuarioId !== usuarioId) return true;
     return false;
   }));
