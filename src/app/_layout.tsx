@@ -23,7 +23,7 @@ function NavegacionRaiz() {
       <Stack.Screen name="reporte/[id]" options={{ title: 'Detalle' }} />
 
       {/* Guard: redirige según estado de sesión */}
-      {!usuario && <Redirect href="/login" />}
+      {!usuario && <Redirect href={'/login' as any} />}
     </Stack>
   );
 }
