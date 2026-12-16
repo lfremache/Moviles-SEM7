@@ -21,6 +21,8 @@ export type Reporte = {
   foto_uri?:  string | null;
   latitud?:   number | null;
   longitud?:  number | null;
+  // v4 — Supabase
+  remoto_id?: number | null;
 };
 
 const CLAVE_REPORTES = '@ecoreporte/reportes';
@@ -93,6 +95,11 @@ export async function crearReporte(datos: {
 export async function marcarResuelto(id: number, resuelto: boolean): Promise<void> {
   const todos = await leerTodos();
   await escribir(todos.map(r => r.id === id ? { ...r, resuelto } : r));
+}
+
+export async function marcarPublicado(id: number, remotoId: number): Promise<void> {
+  const todos = await leerTodos();
+  await escribir(todos.map(r => r.id === id ? { ...r, remoto_id: remotoId } : r));
 }
 
 /** Solo el dueño puede borrar su reporte. También borra la foto del disco. */

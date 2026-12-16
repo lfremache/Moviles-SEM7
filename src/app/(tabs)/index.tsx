@@ -19,6 +19,7 @@ import {
   type Reporte,
   crearReporte,
   eliminarReporte,
+  marcarPublicado,
   marcarResuelto,
   obtenerReportes,
   validarReporte,
@@ -26,6 +27,8 @@ import {
 import { guardarFotoPermanente } from '@/nativo/camara';
 import { contarPendientes, notificarReporteGuardado } from '@/nativo/notificaciones';
 import type { Ubicacion } from '@/nativo/ubicacion';
+import { publicarReporte } from '@/servicios/reportesNube';
+import { supabaseConfigurado } from '@/servicios/supabase';
 import { obtenerPerfil } from '@/storage/perfil';
 
 export default function ReportesScreen() {
@@ -39,6 +42,7 @@ export default function ReportesScreen() {
   const [reportes,  setReportes]  = useState<Reporte[]>([]);
   const [error,     setError]     = useState<string | null>(null);
   const [filtro,    setFiltro]    = useState<Categoria | ''>('');
+  const [publicandoId, setPublicandoId] = useState<number | null>(null);
 
   const cargar = useCallback(async () => {
     const lista = await obtenerReportes(usuario?.id);
@@ -99,6 +103,23 @@ export default function ReportesScreen() {
   async function handleEliminar(id: number) {
     await eliminarReporte(id, usuario?.id);
     await cargar();
+  }
+
+  async function handlePublicar(reporte: Reporte) {
+    if (!supabaseConfigurado()) {
+      setError('Falta configurar Supabase: revisa el archivo .env');
+      return;
+    }
+    setPublicandoId(reporte.id);
+    try {
+      const remotoId = await publicarReporte(reporte);
+      await marcarPublicado(reporte.id, remotoId);
+      await cargar();
+    } catch (e: any) {
+      setError(e.message ?? 'No se pudo publicar. ¿Tienes conexión?');
+    } finally {
+      setPublicandoId(null);
+    }
   }
 
   const reportesFiltrados = filtro ? reportes.filter(r => r.categoria === filtro) : reportes;
@@ -193,6 +214,8 @@ export default function ReportesScreen() {
           reporte={item}
           onToggle={handleToggle}
           onEliminar={handleEliminar}
+          onPublicar={handlePublicar}
+          publicando={publicandoId === item.id}
           onPress={() => router.push(`/reporte/${item.id}` as any)}
         />
       )}

@@ -7,26 +7,34 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: Colores.primario },
-        headerTintColor: '#FFFFFF',
-        tabBarActiveTintColor: Colores.primario,
+        headerStyle:            { backgroundColor: Colores.primario },
+        headerTintColor:        '#FFFFFF',
+        tabBarActiveTintColor:  Colores.primario,
         tabBarInactiveTintColor: Colores.textoSuave,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Reportes',
-          tabBarLabel: 'Reportes',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>🗑️</Text>,
+          title:        'Reportes',
+          tabBarLabel:  'Reportes',
+          tabBarIcon:   ({ color }) => <Text style={{ color, fontSize: 20 }}>🗑️</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="mapa"
+        options={{
+          title:       'Mapa',
+          tabBarLabel: 'Mapa',
+          tabBarIcon:  ({ color }) => <Text style={{ color, fontSize: 20 }}>🗺️</Text>,
         }}
       />
       <Tabs.Screen
         name="perfil"
         options={{
-          title: 'Mi Perfil',
+          title:       'Mi Perfil',
           tabBarLabel: 'Perfil',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>👤</Text>,
+          tabBarIcon:  ({ color }) => <Text style={{ color, fontSize: 20 }}>👤</Text>,
         }}
       />
     </Tabs>
